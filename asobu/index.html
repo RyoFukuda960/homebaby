@@ -158,12 +158,26 @@ function answer() {
   if (!poked && name) { poked = true; setTimeout(() => { $('hint').classList.add('hide'); $('live').classList.remove('hide'); }, 900); }
   setTimeout(() => { if (mine === turn) { reacting = false; say(s[1]); $('still').style.transform = ''; } }, now.id === 'd_rare' ? 2200 : 1700);
 }
-let from = null;
+let from = null, room = {};
+// 引ける上限：絵が折れ重なって目の写しが出る手前で止める。さわった所と向きで変わる
+function limit(x, y) {
+  const n = Math.round(Math.atan2(y, x) / Math.PI * 16), w = box().w; if (room[n]) return room[n];
+  const a = n / 16 * Math.PI, u = [Math.cos(a), Math.sin(a)], e = S[now.id][3], t = [touch[0] / w, touch[1] / w], R2 = .19 * .19, h = .004, r = e[4];
+  const ok = px => {
+    const m = px / w, at = (X, Y) => m * Math.exp(-((X - t[0]) ** 2 + (Y - t[1]) ** 2) / R2);
+    const eye = i => { let d = 0; for (let k = 0; k < 8; k++) d = at(e[i] + u[0] * d, e[i + 1] + u[1] * d); return [e[i] + u[0] * d, e[i + 1] + u[1] * d, d]; }, E = [eye(0), eye(2)];
+    const f = (X, Y) => { let D = at(X, Y); for (const q of E) { let v = (Math.hypot(X - q[0], Y - q[1]) / r - 1.05) / 1.25; v = v < 0 ? 0 : v > 1 ? 1 : v; D += (q[2] - D) * (1 - v * v * (3 - 2 * v)); } return D; };
+    for (let Y = .65; Y < 1.35; Y += .025) for (let X = .02; X < .95; X += .025) { const c = f(X, Y); if (1 - (u[0] * (f(X + h, Y) - c) + u[1] * (f(X, Y + h) - c)) / h < .08) return false; }
+    return true;
+  };
+  let lo = 0, hi = 62; if (ok(62)) lo = 62; else for (let k = 0; k < 6; k++) { const c = (lo + hi) / 2; if (ok(c)) lo = c; else hi = c; }
+  return room[n] = Math.max(lo, 14);
+}
 cv.addEventListener('pointerdown', e => {
   document.activeElement?.blur?.(); const r = cv.getBoundingClientRect(), b = box(), x = e.clientX - r.left + (b.w - b.vw) / 2, y = e.clientY - r.top + (b.h - b.vh) / 2, dx = (x / b.w - .45) / .46, dy = (y / b.h - .47) / .23;
-  if (dx * dx + dy * dy >= 1) return; from = [e.clientX, e.clientY]; touch = [x, y]; held = true; pressGoal = .34; try { cv.setPointerCapture(e.pointerId); } catch {}
+  if (dx * dx + dy * dy >= 1) return; from = [e.clientX, e.clientY]; touch = [x, y]; room = {}; held = true; pressGoal = .34; try { cv.setPointerCapture(e.pointerId); } catch {}
 });
-cv.addEventListener('pointermove', e => { if (!held) return; const x = e.clientX - from[0], y = e.clientY - from[1], l = Math.hypot(x, y), k = l > 0 ? 62 * Math.tanh(l / 95) / l : 0; goal = [x * k, y * k]; pressGoal = l > 14 ? .06 : .34; });
+cv.addEventListener('pointermove', e => { if (!held) return; const x = e.clientX - from[0], y = e.clientY - from[1], l = Math.hypot(x, y), k = l > 0 ? limit(x, y) * Math.tanh(l / 95) / l : 0; goal = [x * k, y * k]; pressGoal = l > 14 ? .06 : .34; });
 const letGo = () => { if (!held) return; held = false; goal = [0, 0]; pressGoal = 0; answer(); };
 cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
 cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); answer(); } });
