@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>名前入りの待ち受けカレンダー｜赤ちゃんとひつじ</title>
+<meta name="description" content="名前とだいじな日を入れて、2027年の待ち受けカレンダーを作れます。無料、登録なし。">
+<link rel="canonical" href="https://ryofukuda960.github.io/homebaby/machiuke/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="名前入りの待ち受けカレンダー、つくれます。">
+<meta property="og:description" content="だいじな日に、ハートもつきます。無料、登録なし。">
+<meta property="og:image" content="https://ryofukuda960.github.io/homebaby/machiuke/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ryofukuda960.github.io/homebaby/machiuke/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e6ebf0">
+<link rel="icon" href="../asobu/icon.png">
+<link rel="apple-touch-icon" href="../asobu/icon.png">
+<style>
+:root{--ink:#4a362b;--bg:#e6ebf0;--pink:#e67a6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);transition:background .5s;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi Maru","Hiragino Sans","Noto Sans JP",sans-serif}
+button,input,select,a{font:inherit;color:inherit}
+main{max-width:400px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center}
+h1{margin:0;font-size:19px;line-height:1.4}
+#phone{position:relative;height:min(54vh,470px);height:min(54dvh,470px);min-height:330px;aspect-ratio:1206/2622;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(74,54,43,.2),0 0 0 5px #fff;container-type:size;margin:6px 0 8px}
+#phone canvas{width:100%;height:100%;display:block}
+#clock{position:absolute;left:0;right:0;top:7.5cqh;text-align:center;color:#fff;pointer-events:none;font-family:ui-rounded,"SF Pro Rounded","Hiragino Sans",sans-serif;text-shadow:0 0 10px rgba(74,54,43,.18)}
+#clock small{display:block;font-size:4.4cqw;font-weight:600}
+#clock b{display:block;font-size:22cqw;line-height:1.05;font-weight:600;letter-spacing:-.01em}
+#art{display:flex;gap:12px}
+#art button{width:58px;height:58px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:pointer;background:none;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+#art button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}
+#art img{width:100%;height:100%;display:block}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.set label{display:grid;gap:4px;font-size:13px;padding-left:2px}
+input,select{height:50px;width:100%;border:0;border-radius:16px;background:#fff;padding:0 14px;font-size:17px;outline:none;appearance:none;-webkit-appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234a362b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+input::placeholder{color:#a5978b}
+#month{display:flex;gap:6px;width:100%}
+#month button{flex:1 1 0;white-space:nowrap;padding:0;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.6);font-size:14px;cursor:pointer}
+#month button[data-m="0"]{flex-grow:1.35}
+#month button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+[hidden]{display:none!important}
+.go{height:56px;border:0;border-radius:28px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.note{margin:0;font-size:13px;line-height:1.6;text-align:center}
+.next{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:10px 18px 10px 10px;border-radius:24px;background:rgba(255,255,255,.72);text-decoration:none;font-size:15px;line-height:1.5}
+.next img{width:64px;height:64px;border-radius:18px;object-fit:cover;flex:none}
+.next b{display:block;font-size:17px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid rgba(74,54,43,.45);outline-offset:2px}
+dialog{border:0;border-radius:24px;padding:20px;max-width:320px;width:calc(100% - 40px);background:#faf5ed;color:var(--ink);text-align:center}
+dialog::backdrop{background:rgba(40,28,20,.45)}
+dialog img{height:min(52vh,420px);border-radius:14px;display:block;margin:0 auto;-webkit-touch-callout:default}
+dialog p{margin:12px 0;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>名前入りの待ち受けをつくる</h1>
+  <div id="phone"><canvas id="c" role="img" aria-label="できあがりの見本"></canvas><div id="clock" aria-hidden="true"><small id="date"></small><b>9:41</b></div></div>
+  <div id="art" role="group" aria-label="絵をえらぶ"></div>
+  <div class="set">
+    <label>名前<input id="name" maxlength="10" autocomplete="off" placeholder="なくてもOK" enterkeyhint="done"></label>
+    <label>ハートをつける日<select id="day"></select></label>
+  </div>
+  <div id="month" role="group" aria-label="カレンダーの月"></div>
+  <button class="go" id="save">保存する</button>
+  <p class="note" id="how">無料です。入れた名前は、どこにも送りません。</p>
+  <a class="next" href="../asobu/"><img src="art/cha_s.webp" alt=""><span><b>この子、つつけます</b>名前をつけると、目をあけます</span></a>
+  <a class="go" id="app" hidden style="background:var(--pink)" href="https://apps.apple.com/jp/app/id6852970042">iPhoneのホーム画面で育てる</a>
+</main>
+<dialog id="card"><img id="photo" alt="できあがった待ち受け"><p>画像を長押しして保存できます</p><a class="go" id="dl" download="machiuke.jpg">保存する</a><button class="go" id="close" style="margin-top:10px;background:none;color:var(--ink)">とじる</button></dialog>
+<script>
+'use strict';
+const $ = i => document.getElementById(i);
+// 絵：ページの色、文字、休みの日、カレンダーの高さ
+const ART = { yuki: ['#e6ebf0', '#6B5B50', '#C4705F', .672, '雪'], momo: ['#ecd9d4', '#7A5148', '#C04F42', .655, 'もも'], cha: ['#e6dccd', '#6B5744', '#B8503C', .655, 'ベージュ'], yoru: ['#c9c8d3', '#454A63', '#B0484A', .660, 'ねんね'] };
+// 2027年の祝日と振替休日
+const OFF = { 1: [1, 11], 2: [11, 23], 3: [21, 22], 4: [29], 5: [3, 4, 5], 7: [19], 8: [11], 9: [20, 23], 10: [11], 11: [3, 23] };
+const t = new Date(), first = t.getFullYear() < 2027 ? 1 : t.getFullYear() > 2027 ? 0 : t.getMonth() + 1;
+let art = 'yuki', month = first, day = 0, name = '';
+try { name = (localStorage.getItem('name') || '').slice(0, 10); } catch {}
+const IW = 1206, IH = 2622, phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
+const ratio = phone ? Math.min(screen.width, screen.height) / Math.max(screen.width, screen.height) : IW / IH;
+const H = Math.round(Math.min(IH, Math.max(2140, IW / ratio))), cut = Math.round((IH - H) * .5);
+$('c').width = IW; $('c').height = H; $('phone').style.aspectRatio = `${IW}/${H}`;
+const NUM = 'ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Kosugi Maru",sans-serif', KANA = '"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi Maru","Hiragino Sans","Noto Sans JP",sans-serif';
+const imgs = {}, load = k => imgs[k] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete imgs[k]; no(); }; i.src = `art/${k}.webp`; });
+function heart(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s * .46); g.bezierCurveTo(x - s * .82, y - s * .06, x - s * .52, y - s * .66, x, y - s * .28); g.bezierCurveTo(x + s * .52, y - s * .66, x + s * .82, y - s * .06, x, y + s * .46); g.fill(); }
+let turn = 0;
+async function draw() {
+  const mine = ++turn; let im; try { im = await load(art); } catch { return; } if (mine !== turn) return;
+  const [bg, ink, red, top] = ART[art], g = $('c').getContext('2d'), y0 = top * IH - cut; document.documentElement.style.setProperty('--bg', bg); document.querySelector('meta[name=theme-color]').content = bg;
+  g.globalAlpha = 1; g.drawImage(im, 0, -cut); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const put = (s, x, y, f, c, a = 1) => { g.font = f; g.fillStyle = c; g.globalAlpha = a; g.fillText(s, x, y); g.globalAlpha = 1; };
+  if (name) put(month ? `${name}の${month}月` : name, 603, y0, `700 58px ${KANA}`, ink); else if (month) put(month, 603, y0, `600 76px ${NUM}`, ink);
+  if (!month) return;
+  const dx = 104, x0 = 603 - dx * 3, dy = 68, w = new Date(2027, month - 1, 1).getDay(), n = new Date(2027, month, 0).getDate();
+  [...'日月火水木金土'].forEach((d, i) => put(d, x0 + i * dx, y0 + 88, `500 26px ${KANA}`, i ? ink : red, .85));
+  for (let d = 1; d <= n; d++) { const k = w + d - 1, x = x0 + k % 7 * dx, y = y0 + 150 + (k / 7 | 0) * dy; if (d === day) { g.fillStyle = red; heart(g, x, y + 5, 78); } put(d, x, y, `${d === day ? 700 : 500} ${d === day ? 34 : 38}px ${NUM}`, d === day ? '#fff' : k % 7 === 0 || OFF[month]?.includes(d) ? red : ink); }
+}
+/* えらぶ */
+for (const k in ART) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', ART[k][4]); b.innerHTML = `<img src="art/${k}_s.webp" alt="">`; b.onclick = () => { art = k; sync(); }; $('art').append(b); }
+const months = first ? [first, first < 12 ? first + 1 : 0, 0].filter((m, i, a) => a.indexOf(m) === i) : [0];
+for (const m of months) { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.textContent = m ? `${m}月` : 'カレンダーなし'; b.onclick = () => { month = m; days(); sync(); }; $('month').append(b); }
+if (months.length < 2) $('month').hidden = true;
+function days() { const n = month ? new Date(2027, month, 0).getDate() : 0; if (day > n) day = 0; $('day').innerHTML = '<option value="0">なし</option>' + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}日</option>`).join(''); $('day').value = day; $('day').disabled = !month; }
+function sync() { for (const b of $('art').children) b.setAttribute('aria-pressed', b.dataset.k === art); for (const b of $('month').children) b.setAttribute('aria-pressed', +b.dataset.m === month); const m = month || first || 1; $('date').textContent = `${m}月${day || 1}日 ${'日月火水木金土'[new Date(2027, m - 1, day || 1).getDay()]}曜日`; draw(); }
+$('name').value = name; $('name').oninput = () => { name = $('name').value.trim().slice(0, 10); draw(); };
+$('name').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('name').blur(); };
+$('day').onchange = () => { day = +$('day').value; sync(); };
+days(); sync(); for (const k in ART) load(k).catch(() => {});
+/* 保存 */
+const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (ios) $('how').innerHTML = '「画像を保存」をえらぶと、写真に入ります。<br>無料です。入れた名前は、どこにも送りません。';
+$('save').onclick = async () => {
+  await draw(); const blob = await new Promise(ok => $('c').toBlob(ok, 'image/jpeg', .95)), file = new File([blob], 'machiuke.jpg', { type: 'image/jpeg' });
+  if (ios && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  URL.revokeObjectURL($('photo').src); $('photo').src = $('dl').href = URL.createObjectURL(blob); $('card').showModal();
+};
+$('close').onclick = () => $('card').close(); $('card').addEventListener('click', e => { if (e.target === $('card')) $('card').close(); });
+/* App Storeに出たら、入口を足す */
+fetch('https://itunes.apple.com/lookup?id=6852970042&country=jp').then(r => r.json()).then(j => { if (j.results?.[0]) $('app').hidden = false; }).catch(() => {});
+</script>
+</body>
+</html>
