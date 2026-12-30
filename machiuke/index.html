@@ -68,7 +68,7 @@ dialog p{margin:12px 0;font-size:15px}
   <button class="go" id="save">保存する</button>
   <p class="note" id="how">無料です。入れた名前は、どこにも送りません。</p>
   <a class="next" href="../asobu/"><img src="art/cha_s.webp" alt=""><span><b>この子、つつけます</b>名前をつけると、目をあけます</span></a>
-  <a class="go" id="app" hidden style="background:var(--pink)" href="https://apps.apple.com/jp/app/id6852970042">iPhoneのホーム画面で育てる</a>
+  <a class="go" id="app" style="background:var(--pink)" href="https://apps.apple.com/jp/app/id6852970042">iPhoneのホーム画面で育てる</a>
 </main>
 <dialog id="card"><img id="photo" alt="できあがった待ち受け"><p>画像を長押しして保存できます</p><a class="go" id="dl" download="machiuke.jpg">保存する</a><button class="go" id="close" style="margin-top:10px;background:none;color:var(--ink)">とじる</button></dialog>
 <script>
@@ -120,8 +120,6 @@ $('save').onclick = async () => {
   URL.revokeObjectURL($('photo').src); $('photo').src = $('dl').href = URL.createObjectURL(blob); $('card').showModal();
 };
 $('close').onclick = () => $('card').close(); $('card').addEventListener('click', e => { if (e.target === $('card')) $('card').close(); });
-/* App Storeに出たら、入口を足す */
-fetch('https://itunes.apple.com/lookup?id=6852970042&country=jp').then(r => r.json()).then(j => { if (j.results?.[0]) $('app').hidden = false; }).catch(() => {});
 </script>
 </body>
 </html>
