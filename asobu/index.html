@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ホーム画面のあかちゃん｜つついてみて</title>
+<meta name="description" content="名前をつけると、目をあけます。ほっぺを引っぱれる、お試し版です。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="名前をつけると、目をあけます。">
+<meta property="og:description" content="ほっぺを引っぱれる赤ちゃん。登録なしで、すぐ会えます。">
+<meta property="og:image" content="https://ryofukuda960.github.io/homebaby/asobu/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ryofukuda960.github.io/homebaby/asobu/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e3d9cc">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--ink:#4a362b;--soft:#faf5ed;--pink:#e67a6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#e3d9cc;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi Maru","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+button,input,a{font:inherit;color:inherit}
+#room{position:relative;margin:0 auto;height:100vh;height:100dvh;max-width:calc(100vh*.5);max-width:calc(100dvh*.5);overflow:hidden;background:#e3d9cc;user-select:none;-webkit-user-select:none}
+@media (max-width:600px){#room{max-width:none}}
+@media (min-width:601px){html,body{background:#efe7db}#room{box-shadow:0 0 60px rgba(74,54,43,.14)}}
+#skin{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:none}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bubble{position:absolute;left:70%;top:25%;transform:translate(-50%,-50%) scale(.6);transform-origin:0 100%;opacity:0;background:#fff;border-radius:999px;padding:11px 19px;font-size:21px;font-weight:700;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.12);pointer-events:none;transition:transform .28s cubic-bezier(.3,1.6,.5,1),opacity .18s}
+.bubble.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bubble:after{content:"";position:absolute;left:8px;bottom:-5px;width:18px;height:18px;background:#fff;border-radius:0 0 0 18px;transform:rotate(12deg);z-index:-1}
+header{position:absolute;left:0;right:0;top:max(26px,env(safe-area-inset-top));padding:0 24px;text-align:center;pointer-events:none;transition:color .6s}
+h1{margin:0;font-size:25px;line-height:1.4;font-weight:700}
+header p{margin:4px 0 0;font-size:15px;transition:opacity .5s}
+.night header{color:#fff}
+footer{position:absolute;left:0;right:0;bottom:0;padding:0 24px max(20px,env(safe-area-inset-bottom));transition:opacity .4s}
+.hide{opacity:0;pointer-events:none;visibility:hidden}
+form{display:grid;gap:12px;max-width:380px;margin:0 auto}
+input{height:58px;border:0;border-radius:29px;background:#fff;text-align:center;font-size:21px;box-shadow:0 3px 10px rgba(0,0,0,.08);outline:none;width:100%;user-select:text;-webkit-user-select:text}
+input:focus-visible{box-shadow:0 0 0 3px rgba(74,54,43,.35)}
+input::placeholder{color:#a5978b}
+.go{height:58px;border:0;border-radius:29px;background:var(--ink);color:#fff;font-size:19px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:opacity .2s}
+.go:disabled{opacity:.3;cursor:default}
+#days{display:flex;gap:6px;justify-content:center;margin:0 auto 12px;max-width:380px}
+#days button{flex:1;min-width:0;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.72);font-size:14px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap}
+#days button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+#days small{font-size:11px;font-weight:400}
+.row{display:flex;gap:10px;max-width:380px;margin:0 auto}
+.row .go{flex:1;font-size:17px}
+.moon{flex:none;width:58px;height:58px;border:0;border-radius:29px;background:rgba(255,255,255,.72);cursor:pointer;display:grid;place-items:center}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(74,54,43,.45);outline-offset:2px}
+#app{display:block;margin:12px auto 0;max-width:380px;text-align:center;font-size:14px;line-height:1.5;text-decoration:none;background:rgba(255,255,255,.72);border-radius:18px;padding:9px 14px}
+#app b{text-decoration:underline;text-underline-offset:3px}
+#app.live{background:var(--pink);color:#fff;font-weight:700;font-size:16px;padding:14px}
+#app.live b{text-decoration:none}
+dialog{border:0;border-radius:24px;padding:20px;max-width:340px;width:calc(100% - 40px);background:var(--soft);color:var(--ink);text-align:center}
+dialog::backdrop{background:rgba(40,28,20,.45)}
+dialog img{width:100%;border-radius:12px;display:block;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+dialog p{margin:12px 0;font-size:15px}
+dialog .go{height:50px;font-size:16px}
+@media (max-height:620px){h1{font-size:21px}header{top:14px}.go,input,.moon{height:50px}.moon{width:50px}#app{margin-top:9px;font-size:13px;padding:7px 12px}footer{padding-bottom:12px}#days{margin-bottom:9px}}
+</style>
+</head>
+<body>
+<main id="room">
+  <img id="still" src="art/a_hiru_base.webp" alt="">
+  <canvas id="skin" tabindex="0" role="button" aria-label="赤ちゃん。つつくと返事をします"></canvas>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+  <header><h1 id="title">きょうから、うちの子</h1><p id="hint" class="hide">ほっぺを、ひっぱってみて</p></header>
+  <footer id="meet"><form id="form"><input id="name" maxlength="10" autocomplete="off" placeholder="なまえをつける" aria-label="赤ちゃんの名前" enterkeyhint="done"><button class="go" id="ok" disabled>むかえる</button></form></footer>
+  <footer id="live" class="hide">
+    <div id="days" role="group" aria-label="何日目の姿を見るか"></div>
+    <div class="row"><button class="moon" id="moon" aria-label="夜にする" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="#4a362b" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a.7.7 0 0 0-1-.8 9.9 9.9 0 1 0 12.9 12.9.7.7 0 0 0-.8-1z"/></svg></button><button class="go" id="show">うちの子を見せる</button></div>
+    <a id="app" href="https://www.threads.com/@yoru_no_yohaku_1" target="_blank" rel="noopener">アプリは、いまAppleの審査待ちです。<br><b>出たらThreadsでお知らせします</b></a>
+  </footer>
+</main>
+<dialog id="card"><img id="photo" alt="うちの子の写真"><p>写真を長押しして保存できます</p><a class="go" id="save" download="うちの子.jpg">保存する</a><button class="go" id="close" style="margin-top:10px;background:none;color:var(--ink)">とじる</button></dialog>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), RATIO = 804 / 1740, PAGE = 'https://ryofukuda960.github.io/homebaby/asobu/';
+// 場面：題、ひとこと、つついたときの返事、目の位置（アプリと同じ）
+const S = {
+  a_hiru: ['すやすや', '', 'むにゃ…', [.259, .996, .377, .923, .040]], a_asa: ['はじめまして', '', 'あー', [.249, 1, .362, .917, .040]], a_yoru: ['はじめての夜', '', 'むにゃ…', [.244, 1.035, .341, .928, .040]],
+  b_asa: ['頭があがった', 'あー！', 'きゃっ', [.267, 1.089, .437, 1.071, .049]], b_yoru: ['ひつじといっしょ', '', 'むにゃ…', [.435, 1.158, .498, 1.036, .034]],
+  c_asa: ['はじめてのおすわり', 'あれ？', 'きゃはっ', [.453, .981, .630, 1.001, .047]], c_yoru: ['横むきでねんね', '', 'むにゃ…', [.466, 1.048, .518, .933, .037]],
+  d_rare: ['いないいないばあ', 'いないいない', 'ばあ！', [.336, .987, .527, .979, .049]], d_yoru: ['遊びつかれた', '', 'むにゃ…', [.407, 1.113, .477, .976, .040]],
+  f_asa: ['だっこして', 'だっこ！', 'やったー', [.337, .921, .550, .930, .053]], f_yoru: ['ばんざいでねんね', '', 'むにゃ…', [.324, 1.084, .407, .925, .052]]
+};
+const BLINK = ['a_asa', 'b_asa', 'c_asa'], DAYS = [[1, 'a_asa', 'a_yoru'], [10, 'b_asa', 'b_yoru'], [24, 'c_asa', 'c_yoru'], [50, 'd_rare', 'd_yoru'], [100, 'f_asa', 'f_yoru']];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let name = '', day = 1, night = false, now = null, old = null, fade = 1, poked = false;
+
+/* ---------- 絵をやわらかく動かす ---------- */
+const cv = $('skin'), gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
+let U = null;
+if (gl) {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 c;uniform vec2 view,art;varying vec2 v;void main(){gl_Position=vec4(c.x*2.-1.,1.-c.y*2.,0.,1.);v=(c-.5)*view+.5*art;}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform vec2 art,touch,pull;uniform vec4 eye0,eye1;uniform float press,breath,react,blink,eye,alpha;uniform sampler2D a,r,b;
+  void main(){vec2 p=v,q=p,m=p-vec2(.42,.52)*art,d=m/(art.x*vec2(.36,.30));q-=m*.016*breath*exp(-dot(d,d));
+  float R=art.x*.19,R2=art.x*.11;vec2 e=p-touch,D=pull*exp(-dot(e,e)/(R*R));
+  D=mix(D,eye0.zw,1.-smoothstep(eye*1.05,eye*2.3,length(p-eye0.xy)));D=mix(D,eye1.zw,1.-smoothstep(eye*1.05,eye*2.3,length(p-eye1.xy)));
+  q-=D;q+=e*press*exp(-dot(e,e)/(R2*R2));vec2 t=q/art;vec3 c=texture2D(a,t).rgb;float y=(t.y-.18)/${(974 / 1740).toFixed(6)};
+  if(y>0.&&y<1.){float w=smoothstep(0.,.05,y)*(1.-smoothstep(.95,1.,y));vec2 k=vec2(t.x,y);c=mix(c,texture2D(b,k).rgb,w*blink);c=mix(c,texture2D(r,k).rgb,w*react);}
+  gl_FragColor=vec4(c*alpha,alpha);}`));
+  gl.linkProgram(pr);
+  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(pr, 'c'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    U = {}; for (const n of ['view', 'art', 'touch', 'pull', 'eye0', 'eye1', 'press', 'breath', 'react', 'blink', 'eye', 'alpha', 'a', 'r', 'b']) U[n] = gl.getUniformLocation(pr, n);
+    gl.uniform1i(U.a, 0); gl.uniform1i(U.r, 1); gl.uniform1i(U.b, 2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+}
+const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const packs = {};
+function pack(id) {
+  return packs[id] ||= (async () => {
+    const im = await Promise.all(['base', 'react', ...(BLINK.includes(id) ? ['blink'] : [])].map(k => image(`art/${id}_${k}.webp`)));
+    const tex = U ? im.map(i => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i); return t; }) : [];
+    return { id, img: im[0], face: im[1], tex };
+  })().catch(e => { delete packs[id]; throw e; });
+}
+let pull = [0, 0], speed = [0, 0], goal = [0, 0], touch = [0, 0], press = 0, pressGoal = 0, held = false, react = 0, reacting = false, wink = performance.now() + 2600, last = performance.now();
+const box = () => { const vw = cv.clientWidth, vh = cv.clientHeight, w = Math.max(vw, vh * RATIO); return { vw, vh, w, h: w / RATIO }; };
+function paint(t) {
+  requestAnimationFrame(paint); if (!U || !now || document.hidden) { last = t; return; }
+  const dt = Math.min((t - last) / 1000, .05); last = t;
+  for (let n = 0; n < 4; n++) { const h = dt / 4; for (let i = 0; i < 2; i++) { if (held) { pull[i] += (goal[i] - pull[i]) * Math.min(1, h * 34); speed[i] = 0; } else { speed[i] += (-pull[i] * 330 - speed[i] * 9) * h; pull[i] += speed[i] * h; } } }
+  press += (pressGoal - press) * Math.min(1, dt * 18); react += ((reacting ? 1 : 0) - react) * Math.min(1, dt * (reacting ? 26 : 9));
+  if (t > wink + 150) wink = t + 2400 + Math.random() * 2800;
+  fade = Math.min(1, fade + dt / .7);
+  const b = box(), k = Math.min(devicePixelRatio || 1, 2.5), W = Math.round(b.vw * k), H = Math.round(b.vh * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.view, b.vw, b.vh); gl.uniform2f(U.art, b.w, b.h); gl.uniform2fv(U.touch, touch);
+  const one = (p, al, me) => {
+    const e = S[p.id][3], R = b.w * .19, sleep = p.id.endsWith('yoru') || p.id === 'a_hiru';
+    const eye = i => { const c = [e[i] * b.w, e[i + 1] * b.w]; let d = [0, 0]; if (me) for (let n = 0; n < 8; n++) { const x = c[0] + d[0] - touch[0], y = c[1] + d[1] - touch[1], g = Math.exp(-(x * x + y * y) / (R * R)); d = [pull[0] * g, pull[1] * g]; } return [c[0] + d[0], c[1] + d[1], d[0], d[1]]; };
+    gl.uniform2fv(U.pull, me ? pull : [0, 0]); gl.uniform1f(U.press, me ? press : 0); gl.uniform1f(U.eye, e[4] * b.w); gl.uniform4fv(U.eye0, eye(0)); gl.uniform4fv(U.eye1, eye(2));
+    gl.uniform1f(U.breath, calm ? 0 : Math.sin(t / 1000 / (sleep ? 4.2 : 3) * 2 * Math.PI) * (sleep ? 1.35 : 1)); gl.uniform1f(U.react, me ? react : 0); gl.uniform1f(U.blink, me && p.tex[2] && t > wink && !held ? 1 : 0); gl.uniform1f(U.alpha, al);
+    p.tex.concat(p.tex[2] ? [] : [p.tex[1]]).forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  if (old && fade < 1) one(old, 1, false); const s = fade * fade * (3 - 2 * fade); one(now, old ? s : 1, true); if (fade >= 1) old = null;
+}
+requestAnimationFrame(paint);
+
+/* ---------- 場面とことば ---------- */
+let turn = 0;
+function say(t) { const b = $('bubble'); if (t) b.textContent = t; b.classList.toggle('on', !!t); }
+async function go(id) {
+  const mine = ++turn; say(''); let p; try { p = await pack(id); } catch { return; } if (mine !== turn) return;
+  old = now; now = p; fade = old ? 0 : 1; react = 0; reacting = false; $('still').src = p.img.src;
+  const dark = id.endsWith('yoru'); $('room').classList.toggle('night', dark); $('bubble').style.top = (id[0] === 'a' || dark ? 27 : 23.5) + '%';
+  setTimeout(() => { if (mine === turn) say(S[id][1]); }, 500);
+}
+function answer() {
+  if (!now) return; const mine = ++turn, s = S[now.id]; say(s[2]); reacting = true; if (!U) $('still').style.transform = 'scale(1.02)';
+  if (!poked && name) { poked = true; setTimeout(() => { $('hint').classList.add('hide'); $('live').classList.remove('hide'); }, 900); }
+  setTimeout(() => { if (mine === turn) { reacting = false; say(s[1]); $('still').style.transform = ''; } }, now.id === 'd_rare' ? 2200 : 1700);
+}
+let from = null;
+cv.addEventListener('pointerdown', e => {
+  document.activeElement?.blur?.(); const r = cv.getBoundingClientRect(), b = box(), x = e.clientX - r.left + (b.w - b.vw) / 2, y = e.clientY - r.top + (b.h - b.vh) / 2, dx = (x / b.w - .45) / .46, dy = (y / b.h - .47) / .23;
+  if (dx * dx + dy * dy >= 1) return; from = [e.clientX, e.clientY]; touch = [x, y]; held = true; pressGoal = .34; try { cv.setPointerCapture(e.pointerId); } catch {}
+});
+cv.addEventListener('pointermove', e => { if (!held) return; const x = e.clientX - from[0], y = e.clientY - from[1], l = Math.hypot(x, y), k = l > 0 ? 62 * Math.tanh(l / 95) / l : 0; goal = [x * k, y * k]; pressGoal = l > 14 ? .06 : .34; });
+const letGo = () => { if (!held) return; held = false; goal = [0, 0]; pressGoal = 0; answer(); };
+cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); answer(); } });
+
+/* ---------- 名前をつける ---------- */
+const title = () => $('title').textContent = `${name}、${day}日目`;
+function wake() { $('meet').classList.add('hide'); $('title').textContent = `${name}、よろしくね`; go('a_asa'); setTimeout(() => $('hint').classList.remove('hide'), 1100); for (const d of DAYS) pack(d[1]).catch(() => {}); }
+$('name').addEventListener('input', () => $('ok').disabled = !$('name').value.trim());
+$('form').addEventListener('submit', e => { e.preventDefault(); const n = $('name').value.trim().slice(0, 10); if (!n) return; name = n; $('name').blur(); try { localStorage.setItem('name', n); } catch {} setTimeout(wake, 350); });
+
+/* ---------- 何日目、朝と夜 ---------- */
+for (const [d] of DAYS) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${d}<small>日目</small>`; b.setAttribute('aria-pressed', d === 1); b.onclick = () => { day = d; move(); }; $('days').append(b); }
+function move() { const d = DAYS.find(x => x[0] === day); [...$('days').children].forEach((b, i) => b.setAttribute('aria-pressed', DAYS[i][0] === day)); $('moon').setAttribute('aria-pressed', night); $('moon').setAttribute('aria-label', night ? '朝にする' : '夜にする'); title(); go(d[night ? 2 : 1]); }
+$('moon').onclick = () => { night = !night; move(); };
+
+/* ---------- 見せる ---------- */
+async function photo() {
+  const p = now, c = document.createElement('canvas'), W = c.width = 1080, H = c.height = 1350, g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const m = 48, w = W - m * 2, h = 1050, sw = 804, sh = sw * h / w, sy = 1740 * (p.id.endsWith('yoru') || p.id[0] === 'a' ? .50 : .455) - sh / 2;
+  g.drawImage(p.img, 0, sy, sw, sh, m, m, w, h); g.fillStyle = '#4a362b'; g.textBaseline = 'middle'; const f = getComputedStyle(document.body).fontFamily;
+  g.font = `700 60px ${f}`; g.fillText(`${name}、${day}日目`, m + 6, 1176); g.font = `400 34px ${f}`; g.fillStyle = '#8b7a6d'; g.fillText(S[p.id][0], m + 6, 1254); g.textAlign = 'right'; g.fillText('ホーム画面のあかちゃん', W - m - 6, 1254);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
+}
+$('show').onclick = async () => {
+  if (!now) return; const blob = await photo(), file = new File([blob], 'uchinoko.jpg', { type: 'image/jpeg' }), text = `${name}、${day}日目。${S[now.id][0]}\n#ホーム画面のあかちゃん\n${PAGE}`;
+  if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  URL.revokeObjectURL($('photo').src); $('photo').src = $('save').href = URL.createObjectURL(blob); $('card').showModal();
+};
+$('close').onclick = () => $('card').close(); $('card').addEventListener('click', e => { if (e.target === $('card')) $('card').close(); });
+
+/* ---------- App Storeに出たら、入口を変える ---------- */
+fetch('https://itunes.apple.com/lookup?id=6852970042&country=jp').then(r => r.json()).then(j => { const a = j.results?.[0]; if (!a) return; const l = $('app'); l.className = 'live'; l.href = 'https://apps.apple.com/jp/app/id6852970042'; l.innerHTML = '<b>iPhoneのホーム画面で育てる</b>'; }).catch(() => {});
+
+let saved = ''; try { saved = localStorage.getItem('name') || ''; } catch {}
+go('a_hiru').then(() => { if (saved) { name = saved.slice(0, 10); setTimeout(wake, 700); } });
+</script>
+</body>
+</html>
